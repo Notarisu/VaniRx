@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+.env
+.env*.local
+INSTRUCTIONS.txt
+PROMPT.md
+.DS_Store
+eval/.cache/
+.claude/
