@@ -89,6 +89,7 @@ export const ta: LanguageTemplates = {
     return `${medicine}, ${strength}. ${parts.join(", ")} ${take}${length}`;
   },
   patient: {
+    consent: "இந்த உரையாடலை மொழிபெயர்க்க உங்கள் குரலைப் பதிவு செய்யலாமா? பதிவு சேமிக்கப்படாது.",
     title: "உங்கள் மருந்துகள்",
     forPatient: (name) => `${name} அவர்களுக்கு`,
     playAll: "அனைத்தையும் கேட்க",

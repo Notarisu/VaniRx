@@ -17,7 +17,7 @@ const waits: number[] = [];
 const ctx: SarvamContext = { apiKey: "test-key", sleep: async (ms) => void waits.push(ms) };
 const clip = new Blob([new Uint8Array([1])], { type: "audio/webm;codecs=opus" });
 
-function useMock(handlers: Parameters<typeof createSarvamMock>[0]) {
+function withMock(handlers: Parameters<typeof createSarvamMock>[0]) {
   const mock = createSarvamMock(handlers);
   globalThis.fetch = (input, init) => mock.handle(new Request(input, init));
   return mock;
@@ -30,7 +30,7 @@ afterEach(() => {
 
 describe("request shapes", () => {
   it("sends speech to Saaras with a plain audio type", async () => {
-    const mock = useMock({ "/speech-to-text": () => ({ transcript: " வணக்கம் " }) });
+    const mock = withMock({ "/speech-to-text": () => ({ transcript: " வணக்கம் " }) });
     expect(await transcribe(ctx, clip, "ta-IN")).toBe("வணக்கம்");
     const [call] = mock.calls;
     expect(call?.headers.get("api-subscription-key")).toBe("test-key");
@@ -41,7 +41,7 @@ describe("request shapes", () => {
   });
 
   it("sends Dictate a JSON vocabulary, leaves out unused fields and converts Odia", async () => {
-    const mock = useMock({ "/v2/dictate": () => ({ transcript: "a", text: "b", corrections: [], degraded: null }) });
+    const mock = withMock({ "/v2/dictate": () => ({ transcript: "a", text: "b", corrections: [], degraded: null }) });
     await dictate(ctx, clip, "od-IN", [{ word: "Azithromycin" }]);
     await dictate(ctx, clip, "hi-IN", []);
     expect(mock.calls[0]?.form?.get("language_code")).toBe("or-IN");
@@ -51,7 +51,7 @@ describe("request shapes", () => {
   });
 
   it("asks the language model for strict JSON with reasoning off", async () => {
-    const mock = useMock({ "/v1/chat/completions": () => chatReply({ ok: true }) });
+    const mock = withMock({ "/v1/chat/completions": () => chatReply({ ok: true }) });
     const schema = z.strictObject({ ok: z.boolean() });
     expect(await askForJson(ctx, { name: "test", schema, system: "s", user: "u" })).toEqual({ ok: true });
     expect(mock.calls[0]?.json).toMatchObject({
@@ -76,7 +76,7 @@ describe("request shapes", () => {
   });
 
   it("uses the documented models for translation, meaning and speech", async () => {
-    const mock = useMock({ "/translate": () => ({ translated_text: "x" }) });
+    const mock = withMock({ "/translate": () => ({ translated_text: "x" }) });
     await translateBack(ctx, "text", "ta-IN", "hi-IN");
     await askYesNo(ctx, { a: 1 }, { same: "Same?" });
     await speak(ctx, "வணக்கம்", "ta-IN");
@@ -102,7 +102,7 @@ describe("request shapes", () => {
 describe("failures", () => {
   const failing = (statuses: number[], headers: Record<string, string> = {}, code = "") => {
     const queue = [...statuses];
-    return useMock({
+    return withMock({
       "/translate": () => {
         const status = queue.shift();
         return status ? Response.json({ error: { message: "no", code } }, { status, headers }) : { translated_text: "ok" };

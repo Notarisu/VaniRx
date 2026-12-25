@@ -94,6 +94,7 @@ export const bn: LanguageTemplates = {
     return `${medicine}, ${strength}। ${parts.join(", ")} ${take}${length}`;
   },
   patient: {
+    consent: "এই কথোপকথন অনুবাদ করার জন্য আমরা কি আপনার কণ্ঠস্বর রেকর্ড করতে পারি? রেকর্ডিং সংরক্ষণ করা হবে না।",
     title: "আপনার ওষুধ",
     forPatient: (name) => `${name}-এর জন্য`,
     playAll: "সব শুনুন",

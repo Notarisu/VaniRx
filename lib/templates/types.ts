@@ -26,6 +26,7 @@ export interface SpokenLine {
 }
 
 export interface PatientText {
+  consent: string;
   title: string;
   forPatient: (name: string) => string;
   playAll: string;

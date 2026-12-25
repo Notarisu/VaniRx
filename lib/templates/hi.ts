@@ -88,6 +88,7 @@ export const hi: LanguageTemplates = {
     return `${medicine}, ${strength}। ${parts.join(", ")} लें।${length}`;
   },
   patient: {
+    consent: "क्या हम इस बातचीत का अनुवाद करने के लिए आपकी आवाज़ रिकॉर्ड कर सकते हैं? रिकॉर्डिंग सहेजी नहीं जाएगी।",
     title: "आपकी दवाएँ",
     forPatient: (name) => `${name} के लिए`,
     playAll: "सब सुनें",

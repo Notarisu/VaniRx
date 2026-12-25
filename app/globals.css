@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-surface: #ffffff;
+  --color-panel: #eff6ff;
+  --color-line: #e5e7eb;
+  --color-ink: #111827;
+  --color-muted: #4b5563;
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-logo: #f97316;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
+
+  --font-*: initial;
+  --font-sans: "Inter Variable", "Noto Sans Devanagari Variable", "Noto Sans Tamil Variable", "Noto Sans Bengali Variable", sans-serif;
+
+  --text-*: initial;
+  --text-hero: clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem);
+  --text-hero--line-height: 1.15;
+  --text-title: clamp(1.625rem, 1.5rem + 0.6vw, 2rem);
+  --text-title--line-height: 1.2;
+  --text-section: 1.5rem;
+  --text-section--line-height: 1.25;
+  --text-card: 1.125rem;
+  --text-card--line-height: 1.25;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.5;
+
+  --radius-*: initial;
+  --radius-button: 8px;
+  --radius-card: 12px;
+
+  --shadow-*: initial;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  button:not(:disabled),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+}
+
+/* Outside the layers so that it wins over the size utilities: Indian scripts need room for marks above and below. */
+:lang(hi),
+:lang(ta),
+:lang(bn),
+:lang(as),
+:lang(ne),
+:lang(ur) {
+  line-height: 1.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 2s !important;
+    transition: none !important;
+  }
+}
+
+@page {
+  size: A4;
+  margin: 16mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

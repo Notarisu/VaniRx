@@ -67,6 +67,7 @@ export const en: LanguageTemplates = {
     return `${name} ${action.join(", ")}.${length}`;
   },
   patient: {
+    consent: "May we record your voice to translate this visit? The recording is not saved.",
     title: "Your medicines",
     forPatient: (name) => `For ${name}`,
     playAll: "Play all",
