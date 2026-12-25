@@ -47,7 +47,7 @@ function LineDetails({ fields }: { fields: RxFields }) {
   );
 }
 
-export function DemoWalkthrough({ run, text }: { run: DemoRun; text: ScreenText }) {
+export function DemoWalkthrough({ run, text, reviewed }: { run: DemoRun; text: ScreenText; reviewed: boolean }) {
   const [scene, setScene] = useState(0);
   const [failed, setFailed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -179,7 +179,7 @@ export function DemoWalkthrough({ run, text }: { run: DemoRun; text: ScreenText 
                 : null
             }
           />
-          <StatusLabel tone="warning">Draft wording, not yet checked by a fluent speaker</StatusLabel>
+          {!reviewed && <StatusLabel tone="warning">Draft wording, not yet checked by a fluent speaker</StatusLabel>}
           {!instructionAudio && <p className="text-muted">This written example has no sound. In a real visit the patient presses play here.</p>}
         </>
       )}

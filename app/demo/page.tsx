@@ -10,10 +10,11 @@ export const dynamic = "force-static";
 
 export default function DemoPage() {
   const run = loadDemo();
-  const { forPatient: _forPatient, ...text } = (TEMPLATES[run.patient.language] ?? en).patient;
+  const template = TEMPLATES[run.patient.language] ?? en;
+  const { forPatient: _forPatient, ...text } = template.patient;
   return (
     <Shell>
-      <DemoWalkthrough run={run} text={text} />
+      <DemoWalkthrough run={run} text={text} reviewed={template.reviewed} />
     </Shell>
   );
 }

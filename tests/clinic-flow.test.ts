@@ -25,6 +25,7 @@ import type { PrescriptionView } from "@/lib/prescription-view";
 import { emptySchedule, type RxFields } from "@/lib/rx/types";
 import { openLive } from "@/lib/server/context";
 import type { TurnEvent } from "@/lib/talk/turns";
+import { TEMPLATES } from "@/lib/templates";
 import { chatReply, prismAnswers, schemaName, userText } from "./mocks/sarvam";
 import { clinicRequest, createWorld, readEvents, recording, TEST_ENV, withParams, type World } from "./mocks/world";
 
@@ -171,7 +172,7 @@ describe("the demo story", () => {
     expect(clips.map((clip) => clip.state)).toEqual(["ready"]);
 
     const patient = await readyView(token);
-    expect(patient.reviewed).toBe(false);
+    expect(patient.reviewed).toBe(TEMPLATES["ta-IN"]?.reviewed);
     expect(patient.lines[0]?.explanation).toEqual({
       kind: "synthetic",
       text: "Azithromycin, ஐந்நூறு மில்லிகிராம். காலையில் ஒரு மாத்திரை, உணவுக்குப் பிறகு எடுத்துக்கொள்ளுங்கள். மூன்று நாட்களுக்கு எடுத்துக்கொள்ளுங்கள்.",
