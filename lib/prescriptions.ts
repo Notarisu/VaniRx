@@ -6,7 +6,7 @@ import { bulbulSpeaks, type LanguageCode } from "@/lib/languages";
 import { createToken, hashToken, linkExpiry } from "@/lib/patient-link";
 import { readRecordedLanguage } from "@/lib/recordings";
 import { adviceDosageProblem } from "@/lib/rx/advice";
-import { toAllergy } from "@/lib/rx/allergies";
+import { toAllergy } from "@/lib/rx/allergy-match";
 import { blockingFlags, checkItem, type CheckContext } from "@/lib/rx/checks";
 import { applyEdit } from "@/lib/rx/edit";
 import { extractItems } from "@/lib/rx/extract";

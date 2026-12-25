@@ -88,6 +88,7 @@ const strengthKey = (text: string) =>
     .replace(/millilit(?:er|re)s?|मिलीलीटर|मिली|एमएल/g, "ml")
     .replace(/\bgrams?\b|ग्राम/g, "g")
     .replace(/percent|प्रतिशत/g, "%")
+    .replace(/ per | प्रति /g, "/")
     .replace(/\s+/g, "");
 
 /**

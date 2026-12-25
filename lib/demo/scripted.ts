@@ -1,4 +1,4 @@
-import { toAllergy } from "@/lib/rx/allergies";
+import { toAllergy } from "@/lib/rx/allergy-match";
 import { checkItem } from "@/lib/rx/checks";
 import { emptyFields, type RxFields } from "@/lib/rx/types";
 import { TEMPLATES } from "@/lib/templates";

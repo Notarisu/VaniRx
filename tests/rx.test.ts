@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adviceDosageProblem } from "@/lib/rx/advice";
-import { toAllergy } from "@/lib/rx/allergies";
+import { toAllergy } from "@/lib/rx/allergy-match";
 import { blockingFlags, checkItem, type CheckContext } from "@/lib/rx/checks";
 import { applyEdit } from "@/lib/rx/edit";
 import { groundItem } from "@/lib/rx/extract";
@@ -175,6 +175,12 @@ describe("details the doctor did not say", () => {
   it("accepts weeks as days, and does not read a teaspoon as millilitres", () => {
     const week = groundItem(raw({ duration_days: 14 }, { duration_days: "2 weeks" }), "Azithromycin 2 weeks");
     expect(week.duration_days).toBe(14);
+    const inflated = groundItem(raw({ duration_days: 49 }, { duration_days: "7 days" }), "Azithromycin 7 days");
+    expect(inflated.duration_days).toBeNull();
+    const hindi = groundItem(raw({ duration_days: 7 }, { duration_days: "एक हफ़्ते" }), "Azithromycin एक हफ़्ते तक");
+    expect(hindi.duration_days).toBe(7);
+    const doubled = groundItem(raw({ form: "tablet", dose_qty: 2 }, { form: "tablet", dose_qty: "one tablet" }), "Azithromycin one tablet");
+    expect(doubled.dose_qty).toBeNull();
     const syrup = groundItem(raw({ form: "syrup", dose_qty: 1 }, { form: "syrup", dose_qty: "1 teaspoon" }), "Azithromycin syrup 1 teaspoon");
     expect(syrup.dose_qty).toBeNull();
   });

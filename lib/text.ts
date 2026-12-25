@@ -30,3 +30,18 @@ export const sameNumbers = (a: string, b: string): boolean => {
   const right = numbersIn(b);
   return left.length === right.length && left.every((value, index) => value === right[index]);
 };
+
+const NUMBER_WORDS: Record<string, number> = {
+  half: 0.5, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+  fourteen: 14, fifteen: 15, twenty: 20, thirty: 30,
+  आधा: 0.5, आधी: 0.5, एक: 1, डेढ़: 1.5, दो: 2, ढाई: 2.5, तीन: 3, चार: 4, पांच: 5, पाँच: 5, छह: 6, छः: 6, छे: 6, सात: 7, आठ: 8,
+  नौ: 9, दस: 10, चौदह: 14, पंद्रह: 15, पन्द्रह: 15, बीस: 20, तीस: 30,
+};
+const WORD_VALUES = new Map(Object.entries(NUMBER_WORDS).map(([word, value]) => [word.normalize("NFC"), value]));
+
+/** Numbers said as digits or as common English and Hindi words, from a text that `comparable` has cleaned. */
+export function spokenNumbers(text: string): number[] {
+  const words = text.split(/[\s-]+/).flatMap((word) => WORD_VALUES.get(word) ?? []);
+  const articles = /\ban? (?:tablet|capsule|sachet|puff|week|month)/.test(text) ? [1] : [];
+  return [...numbersIn(text), ...words, ...articles];
+}

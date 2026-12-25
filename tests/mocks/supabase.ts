@@ -7,6 +7,7 @@ const SUPABASE_BASICS = `
   create role anon; create role authenticated; create role service_role bypassrls;
   create schema storage;
   create table storage.buckets (id text primary key, name text not null, public boolean default false);
+  grant usage on schema storage to service_role; grant select on storage.buckets to service_role;
 `;
 
 const OPERATORS: Record<string, string> = { eq: "=", neq: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=" };
@@ -155,6 +156,11 @@ export async function createSupabaseMock() {
     const rest = /^\/rest\/v1\/(?:(rpc)\/)?([a-z_]+)$/.exec(url.pathname);
     try {
       if (rest?.[2]) return rest[1] ? await rpc(rest[2], request) : await table(rest[2], request, url);
+      const bucket = /^\/storage\/v1\/bucket\/([\w-]+)$/.exec(url.pathname);
+      if (bucket) {
+        const { rows } = await db.query("select * from storage.buckets where id = $1", [bucket[1]]);
+        return rows[0] ? json(rows[0]) : json({ statusCode: "404", error: "not_found", message: "Bucket not found" }, 400);
+      }
       const object = /^\/storage\/v1\/object\/(?:authenticated\/)?(.+)$/.exec(url.pathname);
       if (object?.[1]) return await storage(request, object[1]);
     } catch (error) {

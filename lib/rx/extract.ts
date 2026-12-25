@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { askForJson } from "@/lib/sarvam/chat";
 import { SarvamError, type SarvamContext } from "@/lib/sarvam/http";
-import { comparable, numbersIn } from "@/lib/text";
+import { comparable, numbersIn, spokenNumbers } from "@/lib/text";
 import { findMedicine, matchStrength } from "./medicines";
 import { findReason, REASONS } from "./reasons";
 import { emptyFields, FOODS, FORMS, TIMES, type Food, type Form, type RxFields, type Time } from "./types";
@@ -86,6 +86,11 @@ const FOOD_WORDS: Record<Food, RegExp> = {
 
 const LIQUID_WORDS = /\bml\b|millilit|मिलीलीटर|मिली|एमएल/u;
 
+function daysPerUnit(quoteText: string): number {
+  if (/week|हफ़?्त|सप्ताह|hafte|hafta/u.test(quoteText)) return 7;
+  return /month|महीन|mahin/u.test(quoteText) ? 30 : 1;
+}
+
 function timesFromPattern(quoteText: string): Time[] | null {
   const match = /(?<![\d.])([01])\s*[- ]\s*([01])\s*[- ]\s*([01])(?:\s*[- ]\s*([01]))?(?![\d.])/.exec(quoteText);
   if (!match) return null;
@@ -126,10 +131,8 @@ export function groundItem(raw: ExtractedItem, dictation: string): RxFields {
 
   const doseQuote = said(quotes.dose_qty);
   if (raw.dose_qty !== null && raw.dose_qty > 0 && doseQuote) {
-    const quoted = numbersIn(doseQuote);
     const isLiquid = fields.form === "syrup" || fields.form === "suspension";
-    const numberFits = quoted.length === 0 || quoted.includes(raw.dose_qty);
-    if (numberFits && (!isLiquid || LIQUID_WORDS.test(doseQuote))) fields.dose_qty = raw.dose_qty;
+    if (spokenNumbers(doseQuote).includes(raw.dose_qty) && (!isLiquid || LIQUID_WORDS.test(doseQuote))) fields.dose_qty = raw.dose_qty;
   }
 
   const timesQuote = said(quotes.times);
@@ -145,9 +148,8 @@ export function groundItem(raw: ExtractedItem, dictation: string): RxFields {
 
   const daysQuote = said(quotes.duration_days);
   if (raw.duration_days !== null && Number.isInteger(raw.duration_days) && raw.duration_days > 0 && daysQuote) {
-    const quoted = numbersIn(daysQuote);
     const days = raw.duration_days;
-    const fits = quoted.length === 0 || quoted.some((value) => [value, value * 7, value * 30].includes(days));
+    const fits = spokenNumbers(daysQuote).some((value) => value * daysPerUnit(daysQuote) === days);
     if (fits && days <= 365) fields.duration_days = days;
   }
 
