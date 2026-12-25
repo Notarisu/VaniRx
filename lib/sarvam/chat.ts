@@ -24,7 +24,7 @@ export async function askForJson<T extends z.ZodType>(
 ): Promise<z.infer<T>> {
   const body = await callSarvam(ctx, {
     service: "chat",
-    path: "/v1/chat/completions",
+    path: "/v2/chat/completions",
     timeoutMs: 45_000,
     body: {
       model: "sarvam-105b",

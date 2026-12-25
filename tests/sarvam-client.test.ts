@@ -51,7 +51,7 @@ describe("request shapes", () => {
   });
 
   it("asks the language model for strict JSON with reasoning off", async () => {
-    const mock = withMock({ "/v1/chat/completions": () => chatReply({ ok: true }) });
+    const mock = withMock({ "/v2/chat/completions": () => chatReply({ ok: true }) });
     const schema = z.strictObject({ ok: z.boolean() });
     expect(await askForJson(ctx, { name: "test", schema, system: "s", user: "u" })).toEqual({ ok: true });
     expect(mock.calls[0]?.json).toMatchObject({

@@ -49,7 +49,7 @@ describe("make-demo", () => {
     world.sarvam.on("/speech-to-text", () => ({ transcript: queue.shift() }));
     world.sarvam.on("/v2/dictate", () => ({ transcript: STORY.dictation, text: STORY.dictation, corrections: [], degraded: null }));
     world.sarvam.on("/translate", (call) => ({ translated_text: call.json?.input }));
-    world.sarvam.on("/v1/chat/completions", (call) => {
+    world.sarvam.on("/v2/chat/completions", (call) => {
       if (schemaName(call) === "prescription_items") return chatReply(extracted);
       if (schemaName(call) === "allergy_mentions") {
         return chatReply({ allergies: [{ substance: "penicillin", quote: "எனக்கு பென்சிலின் ஒவ்வாமை இருக்கிறது" }] });
@@ -82,7 +82,7 @@ describe("make-demo", () => {
 
   it("refuses to save a run where the allergy was not found", async () => {
     tellTheStory();
-    world.sarvam.on("/v1/chat/completions", (call) =>
+    world.sarvam.on("/v2/chat/completions", (call) =>
       schemaName(call) === "allergy_mentions" ? chatReply({ allergies: [] }) : chatReply({ source: userText(call), translation: userText(call) }),
     );
     await expect(recordDemo(ctx, new Date(), () => undefined)).rejects.toThrow(/penicillin allergy/);
@@ -142,7 +142,7 @@ describe("evaluation", () => {
     if (!dictation || !second || !negation) throw new Error("no cases");
     world.sarvam.on("/v2/dictate", () => ({ transcript: "nothing useful", text: "nothing useful" }));
     world.sarvam.on("/speech-to-text", () => Response.json({ error: { message: "bad audio", code: "x" } }, { status: 400 }));
-    world.sarvam.on("/v1/chat/completions", () => chatReply({ items: [] }));
+    world.sarvam.on("/v2/chat/completions", () => chatReply({ items: [] }));
     const result = await runEval(ctx, clipSource(ctx, temporary(), temporary()), { dictations: [dictation, second], risky: [negation] });
     const text = report(result, new Date("2026-12-28T10:00:00Z"));
     expect(text).toContain("Date: 28 December 2026");
@@ -158,7 +158,7 @@ describe("evaluation", () => {
     const test = RISKY_SENTENCES.find(({ kind }) => kind === "negation");
     if (!test) throw new Error("no cases");
     world.sarvam.on("/speech-to-text", () => ({ transcript: test.text }));
-    world.sarvam.on("/v1/chat/completions", (call) => chatReply({ source: userText(call), translation: "x" }));
+    world.sarvam.on("/v2/chat/completions", (call) => chatReply({ source: userText(call), translation: "x" }));
     world.sarvam.on("/translate", () => ({ translated_text: "came back 5" }));
     const result = await runEval(ctx, clipSource(ctx, temporary(), temporary()), { dictations: [], risky: [test] });
     const text = report(result, new Date());
@@ -192,7 +192,7 @@ describe("check:keys", () => {
   it("reports OK for every service with one call each", async () => {
     world.sarvam.on("/speech-to-text", () => ({ transcript: "Hello" }));
     world.sarvam.on("/v2/dictate", () => ({ transcript: "Hello", text: "Hello" }));
-    world.sarvam.on("/v1/chat/completions", () => chatReply({ ok: true }));
+    world.sarvam.on("/v2/chat/completions", () => chatReply({ ok: true }));
     world.sarvam.on("/translate", () => ({ translated_text: "नमस्ते" }));
     const checks = await checkKeys(TEST_ENV);
     expect(checks.filter(({ problem }) => problem)).toEqual([]);
@@ -202,7 +202,7 @@ describe("check:keys", () => {
 
   it("names what is wrong without showing a value", async () => {
     world.sarvam.on("/text-to-speech", () => Response.json({}, { status: 402 }));
-    world.sarvam.on("/v1/chat/completions", () => Response.json({}, { status: 403 }));
+    world.sarvam.on("/v2/chat/completions", () => Response.json({}, { status: 403 }));
     const source = { ...TEST_ENV, ACCESS_CODE: "short", SESSION_SECRET: "" };
     const text = (await checkKeys(source)).map(({ name, problem }) => `${name}: ${problem ?? "OK"}`).join("\n");
     expect(text).toContain("ACCESS_CODE must be at least 8 characters");

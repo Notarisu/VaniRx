@@ -59,7 +59,7 @@ function scriptSarvam() {
     transcript: call.form?.get("language_code") === "ta-IN" ? "எனக்கு பென்சிலின் ஒவ்வாமை" : "क्या बुखार है, 2 दिन से?",
   }));
   sarvam.on("/v2/dictate", () => ({ transcript: "amoxilin 500", text: SAID, corrections: [{ heard: "amoxilin", wrote: "Amoxicillin" }], degraded: null }));
-  sarvam.on("/v1/chat/completions", (call) => {
+  sarvam.on("/v2/chat/completions", (call) => {
     if (schemaName(call) === "prescription_items") return chatReply(extracted);
     if (schemaName(call) === "allergy_mentions") {
       return chatReply({ allergies: [{ substance: "penicillin", quote: "பென்சிலின் ஒவ்வாமை" }, { substance: "eggs", quote: "never said" }] });
@@ -267,19 +267,19 @@ describe("allergy overrides", () => {
 
 describe("dictation", () => {
   it("opens an empty form after the model fails twice", async () => {
-    world.sarvam.on("/v1/chat/completions", () => ({ choices: [{ message: { content: "not json" } }] }));
+    world.sarvam.on("/v2/chat/completions", () => ({ choices: [{ message: { content: "not json" } }] }));
     const visitId = await newVisit();
     const events = await readEvents<{ type: string; formFailed?: boolean }>(
       await dictation.POST(post(recording()), withParams({ visitId })),
     );
     expect(events.at(-1)).toMatchObject({ type: "done", formFailed: true });
-    expect(world.sarvam.callsTo("/v1/chat/completions")).toHaveLength(2);
+    expect(world.sarvam.callsTo("/v2/chat/completions")).toHaveLength(2);
     expect((await view(visitId)).items).toMatchObject([{ medicine_generic: null, dose_qty: null, food: null }]);
   });
 
   it("recovers when only the first answer is invalid", async () => {
     let first = true;
-    world.sarvam.on("/v1/chat/completions", () => {
+    world.sarvam.on("/v2/chat/completions", () => {
       const answer = first ? { items: [{ medicine: "Amoxicillin" }] } : extracted;
       first = false;
       return chatReply(answer);
@@ -362,7 +362,7 @@ describe("conversation", () => {
   it("skips translation when both speak the same language", async () => {
     const visitId = await visitWithConsent("hi-IN");
     expect(turnsIn(await talk(visitId, "doctor"))).toMatchObject([{ status: "passed", translated_text: null }]);
-    expect(world.sarvam.callsTo("/v1/chat/completions")).toHaveLength(0);
+    expect(world.sarvam.callsTo("/v2/chat/completions")).toHaveLength(0);
   });
 
   it("creates each phrasebook clip once", async () => {
