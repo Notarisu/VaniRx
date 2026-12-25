@@ -12,11 +12,11 @@ interface MedicineSearchProps {
   onChoose: (match: MedicineMatch) => void;
 }
 
-/** Only a choice from the list counts. Typed text on its own is thrown away. */
+/** Only a choice from the list counts. Typed text on its own is thrown away, and no match is preselected. */
 export function MedicineSearch({ id, describedBy, value, inputRef, onChoose }: MedicineSearchProps) {
   const listId = useId();
   const [query, setQuery] = useState<string | null>(null);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(-1);
   const matches = query ? searchMedicines(query, 6, 0.4) : [];
   const open = query !== null && query.trim() !== "";
 
@@ -30,7 +30,7 @@ export function MedicineSearch({ id, describedBy, value, inputRef, onChoose }: M
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActive((index) => (matches.length ? (index + step + matches.length) % matches.length : 0));
+      setActive((index) => (index < 0 && step < 0 ? matches.length - 1 : (index + step + matches.length) % Math.max(1, matches.length)));
     } else if (event.key === "Enter") {
       event.preventDefault();
       const match = matches[active];
@@ -57,7 +57,7 @@ export function MedicineSearch({ id, describedBy, value, inputRef, onChoose }: M
         value={query ?? value}
         onChange={(event) => {
           setQuery(event.target.value);
-          setActive(0);
+          setActive(-1);
         }}
         onFocus={(event) => event.target.select()}
         onBlur={() => setQuery(null)}
@@ -82,8 +82,8 @@ export function MedicineSearch({ id, describedBy, value, inputRef, onChoose }: M
               onClick={() => choose(match)}
             >
               <span className="font-semibold">{match.medicine.generic}</span>
-              {match.medicine.brands.length > 0 && (
-                <span className="text-small text-muted">{match.brand ?? match.medicine.brands.join(", ")}</span>
+              {(match.brand ?? match.medicine.brands.length > 0) && (
+                <span className="text-small text-muted">{match.brand ?? `Brands: ${match.medicine.brands.join(", ")}`}</span>
               )}
             </li>
           ))}

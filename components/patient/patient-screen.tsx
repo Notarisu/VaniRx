@@ -96,7 +96,7 @@ export function PatientScreen({ token, heading, language, contentLanguage, text,
           {heading}
         </InLanguage>
         {!reviewed && (
-          <StatusLabel tone="warning">
+          <StatusLabel tone="warning" size="text-lead">
             Draft wording{language !== "en-IN" && <InLanguage code={language}> · {text.draftWording}</InLanguage>}
           </StatusLabel>
         )}
@@ -104,8 +104,10 @@ export function PatientScreen({ token, heading, language, contentLanguage, text,
 
       {tracks.length > 0 && (
         <Button size="large" icon={playingAll ? "stop" : "play"} onClick={() => (playingAll ? halt() : void run(tracks, true))} className="min-h-16 w-full">
-          <InLanguage code={language}>{playingAll ? text.stop : text.playAll}</InLanguage>
-          {language !== "en-IN" && <span className="text-body font-normal">({playingAll ? "Stop" : "Play all"})</span>}
+          <span>
+            <InLanguage code={language}>{playingAll ? text.stop : text.playAll}</InLanguage>
+            {language !== "en-IN" && <span className="whitespace-nowrap font-normal"> ({playingAll ? "Stop" : "Play all"})</span>}
+          </span>
         </Button>
       )}
       <div aria-live="polite">
@@ -143,7 +145,7 @@ export function PatientScreen({ token, heading, language, contentLanguage, text,
         </section>
       )}
 
-      <LinkButton href={`/p/${token}/print`} prefetch={false} size="large" variant="quiet" icon="print" className="self-start">
+      <LinkButton href={`/p/${token}/print`} prefetch={false} size="large" variant="secondary" icon="print" className="self-start">
         <InLanguage code={language}>{text.print}</InLanguage>
         {language !== "en-IN" && <span className="font-normal">(Print)</span>}
       </LinkButton>

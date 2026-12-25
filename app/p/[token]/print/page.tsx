@@ -26,7 +26,7 @@ export default async function PrintPage({ params }: PageProps<"/p/[token]/print"
   return (
     <div className="mx-auto flex max-w-[210mm] flex-col gap-6 p-4 sm:p-8 print:max-w-none print:p-0">
       <div className="no-print flex flex-wrap items-center justify-between gap-2">
-        <LinkButton href={`/p/${token}`} variant="quiet" size="large" prefetch={false}>
+        <LinkButton href={`/p/${token}`} variant="secondary" size="large" prefetch={false}>
           Back to the medicines
         </LinkButton>
         <PrintButton />

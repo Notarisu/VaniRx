@@ -15,6 +15,7 @@ import { en } from "@/lib/templates/en";
 import { buildInstruction } from "@/lib/templates/line";
 import { callApi, errorText } from "../api";
 import { Button, Card, Field, FieldNote, InLanguage, inputClass, Notice, StatusLabel, ToggleButton } from "../ui";
+import { Icon } from "../icons";
 import { MedicineSearch } from "./medicine-search";
 
 const SAVE_DELAY_MS = 600;
@@ -109,7 +110,7 @@ function ApprovedLine(props: MedicineLineProps) {
           </h3>
           <StatusLabel tone="success">Approved</StatusLabel>
         </div>
-        <Button variant="quiet" icon="edit" busy={busy} onClick={reopen}>
+        <Button variant="secondary" icon="edit" busy={busy} onClick={reopen}>
           Edit
         </Button>
       </div>
@@ -236,15 +237,19 @@ function EditableLine(props: MedicineLineProps) {
 
       {allergyFlag && (
         <div role="alert" className="flex flex-col gap-4 rounded-button border-2 border-error p-4">
-          <Notice tone="error" title="Allergy conflict">
-            {allergyFlag.message.replace("Allergy conflict: ", "")}
-          </Notice>
+          <div>
+            <p className="flex items-center gap-2 text-card font-semibold">
+              <Icon name="error" className="size-6 text-error" />
+              Allergy conflict
+            </p>
+            <p>{allergyFlag.message.replace("Allergy conflict: ", "")}</p>
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => searchInput.current?.focus()} icon="search">
               Choose another medicine
             </Button>
             {!overriding && (
-              <Button variant="quiet" onClick={() => setOverriding(true)}>
+              <Button variant="secondary" onClick={() => setOverriding(true)}>
                 Keep it and give a reason
               </Button>
             )}
@@ -488,7 +493,7 @@ function EditableLine(props: MedicineLineProps) {
           <Button icon="check" disabled={!canApprove || busy !== null} busy={busy === "approve"} onClick={approve}>
             Approve this medicine
           </Button>
-          <Button variant="quiet" icon="trash" disabled={busy !== null} busy={busy === "remove"} onClick={remove}>
+          <Button variant="secondary" icon="trash" disabled={busy !== null} busy={busy === "remove"} onClick={remove}>
             Remove
           </Button>
         </div>

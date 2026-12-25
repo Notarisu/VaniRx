@@ -92,10 +92,10 @@ export function Notice({
   );
 }
 
-export function StatusLabel({ tone, children }: { tone: Tone; children: ReactNode }) {
+export function StatusLabel({ tone, size = "text-small", children }: { tone: Tone; size?: "text-small" | "text-lead"; children: ReactNode }) {
   const { icon, colour } = TONES[tone];
   return (
-    <span className="inline-flex items-center gap-1 text-small font-semibold text-ink">
+    <span className={`inline-flex items-center gap-1 font-semibold text-ink ${size}`}>
       <Icon name={icon} className={`size-4 ${colour}`} />
       {children}
     </span>

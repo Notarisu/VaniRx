@@ -44,7 +44,7 @@ export function RecordButton({ label, detail, mode, maxClips, disabled, onClips,
   const tapHandlers = { onClick: () => void (state === "idle" ? start() : stop()) };
 
   const prompt = recording
-    ? `${clock(seconds)} · ${mode === "hold" ? "Release to send" : "Tap to send"}`
+    ? mode === "hold" ? "Release to send" : "Tap to send"
     : state === "starting"
       ? "Starting…"
       : detail;
@@ -65,7 +65,7 @@ export function RecordButton({ label, detail, mode, maxClips, disabled, onClips,
         ) : (
           <Icon name={recording ? "stop" : "mic"} className={`size-6 ${recording ? "text-error" : ""}`} />
         )}
-        {recording ? "Recording" : label}
+        {recording ? `Recording ${clock(seconds)}` : label}
       </span>
       <span className="text-small">{prompt}</span>
     </button>

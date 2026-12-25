@@ -6,6 +6,7 @@ import { MAX_TALK_CLIPS } from "@/lib/config";
 import { bulbulSpeaks, languageName } from "@/lib/languages";
 import { PHRASE_GROUPS, type Phrase } from "@/lib/talk/phrasebook";
 import type { TurnEvent } from "@/lib/talk/turns";
+import { Icon } from "../icons";
 import { StepNav } from "../shell";
 import { TurnCard } from "../turn-card";
 import { Button, Card, InLanguage, LinkButton, Notice, Working } from "../ui";
@@ -151,7 +152,7 @@ export function TalkScreen({ visitId, doctor, patient, initialTurns, hasConsent,
               ))}
             </div>
           )}
-          <div ref={listEnd} />
+          <div ref={listEnd} className="scroll-mb-64" />
 
           <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-line bg-surface px-4 py-4 sm:mx-0 sm:px-0">
             {stage && stage !== "checking" && <Working>{stage === "uploading" ? "Sending the recording…" : STAGES[stage]}</Working>}
@@ -214,8 +215,11 @@ export function TalkScreen({ visitId, doctor, patient, initialTurns, hasConsent,
             </p>
             <div className="rounded-card border border-line">
               {groups.map(([group, name], index) => (
-                <details key={group} name="phrasebook" open={index === 0} className="border-line not-first:border-t">
-                  <summary className="flex min-h-12 items-center px-4 font-semibold">{name}</summary>
+                <details key={group} name="phrasebook" open={index === 0} className="group border-line not-first:border-t">
+                  <summary className="flex min-h-12 items-center justify-between gap-2 px-4 font-semibold">
+                    {name}
+                    <Icon name="chevron" className="size-5 text-muted group-open:rotate-180" />
+                  </summary>
                   <ul className="flex flex-col gap-2 px-4 pb-4">
                     {phrases
                       .filter((phrase) => phrase.group === group)

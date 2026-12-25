@@ -71,7 +71,7 @@ export function StepNav({ current, links = {} }: { current: Step; links?: Partia
               >
                 {done ? <Icon name="check" className="size-4" /> : index + 1}
               </span>
-              {step}
+              <span className={href ? "underline underline-offset-4" : ""}>{step}</span>
               {done && <span className="sr-only">(done)</span>}
             </>
           );
@@ -80,7 +80,7 @@ export function StepNav({ current, links = {} }: { current: Step; links?: Partia
             <li key={step} className="flex items-center gap-2 sm:gap-4" aria-current={active ? "step" : undefined}>
               {index > 0 && <span aria-hidden="true" className="h-px w-3 bg-muted sm:w-8" />}
               {href ? (
-                <Link href={href} className={`${style} underline underline-offset-4`}>
+                <Link href={href} className={style}>
                   {content}
                 </Link>
               ) : (

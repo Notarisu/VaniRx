@@ -46,7 +46,8 @@ export function clinicRoute<P extends Record<string, string> = Record<string, ne
       if (!isValidSession(cookieValue(request, SESSION_COOKIE), live.env)) {
         throw new UserError(401, "Your session has ended. Enter the access code again.");
       }
-      const resolved = await params;
+      // Next.js resolves params to undefined on a route without a [segment], whatever its types say.
+      const resolved = ((await params) as P | undefined) ?? ({} as P);
       for (const value of Object.values(resolved)) {
         if (!z.uuid().safeParse(value).success) throw new UserError(404, "This page no longer exists.");
       }

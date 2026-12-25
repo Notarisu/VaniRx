@@ -79,7 +79,8 @@ async function newVisit(patientLanguage = "ta-IN"): Promise<string> {
       doctor: { name: "Dr Asha Rao", registration_number: "TEST-1", specialty: "general", language: "hi-IN" },
       patient: { name: "Meena", age: 34, language: patientLanguage },
     }),
-    withParams({}),
+    // What Next.js really passes to a route without a [segment].
+    { params: Promise.resolve(undefined as never) },
   );
   expect(response.status).toBe(200);
   return (await body<{ id: string }>(response)).id;

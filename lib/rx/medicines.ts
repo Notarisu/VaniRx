@@ -52,9 +52,13 @@ function editDistance(a: string, b: string): number {
   return previous[b.length] ?? 0;
 }
 
-function similarity(query: string, name: string): number {
-  if (name.startsWith(query)) return 2 - name.length / 1000;
-  if (name.includes(query)) return 1.5 - name.length / 1000;
+const CONTAINS = 1.5;
+
+/** A generic beats its own brand when both fit, so a brand is never added that the doctor did not type. */
+function similarity(query: string, name: string, isGeneric: boolean): number {
+  const bonus = (isGeneric ? 0.2 : 0.1) - name.length / 1000;
+  if (name.startsWith(query)) return CONTAINS + 0.5 + bonus;
+  if (name.includes(query)) return CONTAINS + bonus;
   return 1 - editDistance(query, name) / Math.max(query.length, name.length);
 }
 
@@ -64,11 +68,13 @@ export function searchMedicines(query: string, limit: number, minimum = 0): Medi
   if (!wanted) return [];
   const best = new Map<string, { match: MedicineMatch; score: number }>();
   for (const [name, match] of byName) {
-    const score = similarity(wanted, name);
+    const score = similarity(wanted, name, match.brand === null);
     const known = best.get(match.medicine.generic);
     if (score >= minimum && (!known || score > known.score)) best.set(match.medicine.generic, { match, score });
   }
-  return [...best.values()]
+  const found = [...best.values()];
+  const containing = found.filter(({ score }) => score >= CONTAINS);
+  return (containing.length > 0 ? containing : found)
     .sort((a, b) => b.score - a.score || a.match.medicine.generic.localeCompare(b.match.medicine.generic))
     .slice(0, limit)
     .map(({ match }) => match);

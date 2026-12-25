@@ -27,6 +27,18 @@ const codes = (item: RxFields, context: Partial<CheckContext> = {}) =>
 const missingFields = (item: RxFields) =>
   checkItem(item, clean).filter((flag) => flag.code === "missing").map((flag) => flag.field);
 
+describe("medicine search", () => {
+  it("never adds a brand the doctor did not type", () => {
+    expect(searchMedicines("azith", 6)[0]).toMatchObject({ medicine: { generic: "Azithromycin" }, brand: null });
+    expect(searchMedicines("azithral", 6)[0]).toMatchObject({ medicine: { generic: "Azithromycin" }, brand: "Azithral" });
+  });
+
+  it("lists other names only when nothing contains what was typed", () => {
+    expect(searchMedicines("azith", 6)).toHaveLength(1);
+    expect(searchMedicines("azythromicin", 3).map(({ medicine }) => medicine.generic)).toContain("Azithromycin");
+  });
+});
+
 describe("medicine list", () => {
   it("has at most 150 entries and no name that points to two medicines", () => {
     const names = MEDICINES.flatMap((medicine) => [medicine.generic, ...medicine.brands].map((name) => name.toLowerCase()));

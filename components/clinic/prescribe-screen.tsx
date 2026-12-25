@@ -231,8 +231,11 @@ export function PrescribeScreen({ visitId, doctor, patient, initialView, patient
             )}
             {latest && <DictationResult dictation={latest} language={doctor.language} />}
             {prescription.dictations.length > 1 && (
-              <details>
-                <summary className="flex min-h-11 items-center font-semibold text-primary">Earlier dictations</summary>
+              <details className="group">
+                <summary className="flex min-h-11 items-center gap-2 font-semibold text-primary">
+                  Earlier dictations
+                  <Icon name="chevron" className="size-5 group-open:rotate-180" />
+                </summary>
                 <div className="flex flex-col gap-6">
                   {prescription.dictations.slice(0, -1).map((dictation, index) => (
                     <DictationResult key={index} dictation={dictation} language={doctor.language} />

@@ -190,7 +190,7 @@ export function DemoWalkthrough({ run, text }: { run: DemoRun; text: ScreenText 
         </Notice>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-4 sm:flex-row">
         {scene < SCENES.length - 1 ? (
           <Button size="large" onClick={() => go(scene + 1)}>
             {current.next}
@@ -201,7 +201,7 @@ export function DemoWalkthrough({ run, text }: { run: DemoRun; text: ScreenText 
           </LinkButton>
         )}
         {scene > 0 && (
-          <Button size="large" variant="quiet" onClick={() => go(scene - 1)}>
+          <Button size="large" variant="secondary" onClick={() => go(scene - 1)}>
             Back
           </Button>
         )}

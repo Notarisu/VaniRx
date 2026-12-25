@@ -80,7 +80,7 @@ export function AllergyCard({ visitId, patientName, patientLanguage, view, canSu
           </h2>
           <StatusLabel tone="success">Confirmed by the doctor</StatusLabel>
         </div>
-        <Button variant="quiet" icon="edit" onClick={() => setEditing(true)}>
+        <Button variant="secondary" icon="edit" onClick={() => setEditing(true)} className="self-start">
           Change
         </Button>
       </Card>

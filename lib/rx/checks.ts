@@ -22,21 +22,21 @@ function requiredFieldFlags(item: RxFields): RxFlag[] {
   const flags: RxFlag[] = [];
   const { form } = item;
   const irregular = saysNotDaily(item.source_text);
-  if (!item.strength) flags.push(missing("strength", "Strength was not said. Choose it."));
-  if (!form) flags.push(missing("form", "Form was not said. Choose it."));
+  if (!item.strength) flags.push(missing("strength", "Strength is missing. Choose it."));
+  if (!form) flags.push(missing("form", "Form is missing. Choose it."));
   if (form && MEASURED.includes(form) && item.dose_qty === null) {
-    flags.push(missing("dose_qty", "Amount per dose was not said. Enter it."));
+    flags.push(missing("dose_qty", "Amount per dose is missing. Enter it."));
   }
   if (form !== "injection" && !irregular) {
     if (chosenTimes(item.schedule).length === 0 && !item.as_needed) {
-      flags.push(missing("schedule", "Time of day was not said. Choose it."));
+      flags.push(missing("schedule", "Time of day is missing. Choose it."));
     }
     if (item.duration_days === null && !item.as_needed) {
-      flags.push(missing("duration_days", "Number of days was not said. Enter it."));
+      flags.push(missing("duration_days", "Number of days is missing. Enter it."));
     }
   }
   if (form && ORAL.includes(form) && item.food === null) {
-    flags.push(missing("food", "Before or after food was not said. Choose it."));
+    flags.push(missing("food", "Before or after food is missing. Choose it."));
   }
   if (item.as_needed && !item.as_needed_reason) {
     flags.push(missing("as_needed_reason", "Say what the medicine is needed for."));
